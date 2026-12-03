@@ -34,7 +34,7 @@ def generate_music(client, prompt, model, parts, wav=False):
         # Default output is MP3; requesting an audio response_format selects WAV.
         kwargs["response_format"] = {"type": "audio"}
     try:
-        return client.interactions.create(**kwargs)
+        return gc.create(client, **kwargs)
     except Exception as e:
         return gc.explain_error(
             e, model,

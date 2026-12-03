@@ -6,7 +6,7 @@ Asks a Gemini model about video, audio, images, PDFs, or YouTube links.
 Usage:
     python understand.py "Summarize this meeting" --file recording.mp4
     python understand.py "List every action item with a timestamp" --file call.m4a
-    python understand.py "What does section 3 require?" --file contract.pdf
+    python understand.py "What does section 3 require?" --file contract.pdf --deep
     python understand.py "Summarize in five bullets" --url https://www.youtube.com/watch?v=...
     python understand.py --transcribe --file interview.mp3 --out transcript.md
 """
@@ -21,7 +21,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lib import client as gc  # noqa: E402
 from lib import media  # noqa: E402
 
-DEFAULT_MODEL = os.getenv("GEMINI_UNDERSTAND_MODEL", "gemini-3.8-flash")
+# Gemini 4 Hydrogen (GA 2026-11-12): fast, on the free tier, $1.50/$7.50 per 1M tokens.
+DEFAULT_MODEL = os.getenv("GEMINI_UNDERSTAND_MODEL", "gemini-4-hydrogen")
+# Gemini 4 Carbon (GA 2026-11-10): strongest reasoning, paid only, $4/$20 per 1M tokens.
+DEEP_MODEL = "gemini-4-carbon"
 TRANSCRIBE_MODEL = "gemini-3.5-transcribe"
 TRANSCRIBE_PROMPT = ("Transcribe this audio verbatim. Label each speaker and add a "
                      "timestamp at the start of each turn.")
@@ -51,6 +54,9 @@ def parse_args(argv=None):
                         help=f"Public YouTube link. Repeatable, up to {MAX_YOUTUBE}.")
     parser.add_argument("--transcribe", action="store_true",
                         help=f"Use {TRANSCRIBE_MODEL} with a transcription prompt.")
+    parser.add_argument("--deep", action="store_true",
+                        help=f"Use {DEEP_MODEL} for hard reasoning over long or dense media. "
+                             "About 2.7x the price of the default.")
     parser.add_argument("--model", default=None, help=f"Model ID. Default: {DEFAULT_MODEL}.")
     parser.add_argument("--fps", type=float, help="Video sampling rate. Default 1 frame per second.")
     parser.add_argument("--start", type=int, metavar="SECONDS", help="Video clip start.")
@@ -71,7 +77,16 @@ def main():
     if args.url and len(args.url) > MAX_YOUTUBE:
         gc.fail(f"Too many URLs: {len(args.url)} given, {MAX_YOUTUBE} allowed.")
 
-    model = args.model or (TRANSCRIBE_MODEL if args.transcribe else DEFAULT_MODEL)
+    if args.deep and args.transcribe:
+        gc.fail("Choose --deep or --transcribe, not both. Transcription has its own model.")
+    if args.model:
+        model = args.model
+    elif args.transcribe:
+        model = TRANSCRIBE_MODEL
+    elif args.deep:
+        model = DEEP_MODEL
+    else:
+        model = DEFAULT_MODEL
     client = gc.get_client()
 
     processing = video_processing(args.fps, args.start, args.end)
@@ -94,7 +109,8 @@ def main():
     print()
 
     try:
-        interaction = client.interactions.create(
+        interaction = gc.create(
+            client,
             model=model,
             input=[*parts, {"type": "text", "text": prompt}],
         )

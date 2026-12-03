@@ -30,22 +30,32 @@ from lib import media, output  # noqa: E402
 
 # Nano Banana Pro (GA). Best for text rendering, reasoning, and high fidelity.
 DEFAULT_MODEL = "gemini-3-pro-image"
-# Nano Banana 2 (Flash, GA). Faster and cheaper, good for drafts/iteration.
-FAST_MODEL = "gemini-3.1-flash-image"
+# Nano Banana 2.1 (GA 2026-10-06). Faster and cheaper, good for drafts/iteration.
+FAST_MODEL = "gemini-nano-banana-2.1"
 # Nano Banana 2 Lite (GA). Cheapest, 1K only.
 LITE_MODEL = "gemini-3.1-flash-lite-image"
+# Nano Banana 2 (deprecated 2026-10-06, no shutdown date). Reachable with --model.
+LEGACY_FAST_MODEL = "gemini-3.1-flash-image"
 
 LABELS = {
     DEFAULT_MODEL: "Nano Banana Pro",
-    FAST_MODEL: "Nano Banana 2",
+    FAST_MODEL: "Nano Banana 2.1",
     LITE_MODEL: "Nano Banana 2 Lite",
+    LEGACY_FAST_MODEL: "Nano Banana 2",
 }
 
 ASPECT_RATIOS = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9",
                  "1:4", "4:1", "1:8", "8:1"]
-# 512 is Flash only; Lite is 1K only; Pro is 1K, 2K, 4K.
+# The panoramic ratios exist only on Nano Banana 2.1 and Nano Banana 2.
+WIDE_RATIOS = ["1:4", "4:1", "1:8", "8:1"]
+WIDE_RATIO_MODELS = [FAST_MODEL, LEGACY_FAST_MODEL]
+# 512 is Nano Banana 2 only; Lite is 1K only; Pro and 2.1 are 1K, 2K, 4K.
 RESOLUTIONS = ["512", "1K", "2K", "4K"]
-THINKING_LEVELS = ["minimal", "high"]
+# medium exists only on Nano Banana 2.1 (its default). Pro has no level control.
+THINKING_LEVELS = ["minimal", "medium", "high"]
+THINKING_MODELS = [FAST_MODEL, LITE_MODEL, LEGACY_FAST_MODEL]
+# Every Nano Banana model mixes up to 14 reference images.
+MAX_REFERENCE_IMAGES = 14
 
 
 def generate_image(client, prompt, model, aspect_ratio=None, resolution=None,
@@ -75,7 +85,8 @@ def generate_image(client, prompt, model, aspect_ratio=None, resolution=None,
     contents = [{"type": "text", "text": prompt}, *(reference_images or [])]
 
     try:
-        return client.interactions.create(
+        return gc.create(
+            client,
             model=model,
             input=contents,
             response_format=response_format,
@@ -84,7 +95,7 @@ def generate_image(client, prompt, model, aspect_ratio=None, resolution=None,
     except Exception as e:
         return gc.explain_error(
             e, model,
-            fallback_hint="Try the default Pro model, or '--fast' for the Flash model",
+            fallback_hint="Try the default Pro model, or '--fast' for Nano Banana 2.1",
         )
 
 
@@ -159,7 +170,7 @@ def read_prompt(args):
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
-        description="Generate or edit images with Nano Banana Pro (Gemini 3 Pro Image).",
+        description="Generate or edit images with Nano Banana Pro or Nano Banana 2.1.",
     )
     parser.add_argument(
         "prompt",
@@ -175,7 +186,7 @@ def parse_args(argv=None):
     parser.add_argument(
         "--fast",
         action="store_true",
-        help=f"Use the faster, cheaper Flash model ({FAST_MODEL}) instead of Pro.",
+        help=f"Use the faster, cheaper Nano Banana 2.1 ({FAST_MODEL}) instead of Pro.",
     )
     parser.add_argument(
         "--lite",
@@ -190,18 +201,18 @@ def parse_args(argv=None):
     parser.add_argument(
         "--aspect-ratio",
         choices=ASPECT_RATIOS,
-        help="Output aspect ratio (e.g. 16:9, 9:16, 1:1).",
+        help="Output aspect ratio (e.g. 16:9, 9:16, 1:1). 1:4, 4:1, 1:8, 8:1 need --fast.",
     )
     parser.add_argument(
         "--resolution",
         choices=RESOLUTIONS,
-        help="Output resolution. Default is the model default (1K).",
+        help=f"Output resolution. Default 1K. 512 is {LEGACY_FAST_MODEL} only.",
     )
     parser.add_argument(
         "--image",
         action="append",
         metavar="PATH",
-        help="Reference/input image to edit or combine. Repeatable.",
+        help=f"Reference/input image to edit or combine. Repeatable, up to {MAX_REFERENCE_IMAGES}.",
     )
     parser.add_argument(
         "--png",
@@ -211,7 +222,7 @@ def parse_args(argv=None):
     parser.add_argument(
         "--thinking",
         choices=THINKING_LEVELS,
-        help="Thinking level (Flash models only). 'high' for complex scenes.",
+        help="Thinking level (not on Pro). 'high' for complex scenes; 'medium' is 2.1 only.",
     )
     parser.add_argument(
         "--output-dir",
@@ -237,13 +248,23 @@ def main():
 
     if model == LITE_MODEL and args.resolution and args.resolution != "1K":
         gc.fail("The Lite model only produces 1K images. Drop --resolution or use --fast.")
-    if model == DEFAULT_MODEL and args.resolution == "512":
-        gc.fail("The Pro model does not produce 512px images. Use --fast, or 1K/2K/4K.")
+    if args.resolution == "512" and model != LEGACY_FAST_MODEL:
+        gc.fail(f"Only {LEGACY_FAST_MODEL} produces 512px images. Use 1K, 2K, or 4K, "
+                f"or pass --model {LEGACY_FAST_MODEL}.")
+    if args.aspect_ratio in WIDE_RATIOS and model not in WIDE_RATIO_MODELS:
+        gc.fail(f"Aspect ratio {args.aspect_ratio} exists only on Nano Banana 2.1 "
+                f"and Nano Banana 2. Add --fast, or pick another ratio.")
+    if args.thinking and model not in THINKING_MODELS:
+        gc.fail("Thinking levels are not configurable on Nano Banana Pro. "
+                "Drop --thinking, or add --fast or --lite.")
+    if args.thinking == "medium" and model != FAST_MODEL:
+        gc.fail("Thinking level 'medium' exists only on Nano Banana 2.1 (--fast). "
+                "Use 'minimal' or 'high'.")
 
     client = gc.get_client()
     if args.png:
         gc.ensure(_import_pil, "pillow")  # Before the paid call, not after.
-    reference_images = media.image_parts(client, args.image)
+    reference_images = media.image_parts(client, args.image, MAX_REFERENCE_IMAGES)
 
     interaction = generate_image(
         client,

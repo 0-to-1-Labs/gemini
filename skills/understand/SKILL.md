@@ -4,7 +4,7 @@ description: Analyze, summarize, transcribe, or answer questions about video, au
 license: MIT
 metadata:
   author: sasser
-  version: 2.0.0
+  version: 3.0.0
 allowed-tools: Bash
 argument-hint: [question] --file recording.mp4 | --url https://youtube.com/watch?v=...
 ---
@@ -12,7 +12,9 @@ argument-hint: [question] --file recording.mp4 | --url https://youtube.com/watch
 # Gemini Media Understanding
 
 Gemini reads media that Claude Code cannot open on its own: video, audio, PDFs,
-and YouTube videos. Ask it a question and get text back.
+and YouTube videos. Ask it a question and get text back. The default model is
+Gemini 4 Hydrogen (`gemini-4-hydrogen`); `--deep` switches to Gemini 4 Carbon
+(`gemini-4-carbon`) and `--transcribe` to `gemini-3.5-transcribe`.
 
 ## Workflow
 
@@ -47,11 +49,14 @@ Flags:
 
 - `--transcribe` — switches to `gemini-3.5-transcribe` with a verbatim
   transcription prompt. Add your own prompt to change the format.
+- `--deep` — switches to `gemini-4-carbon`, Google's strongest reasoning
+  model, for hard questions over long or dense media. About 2.7 times the
+  price of the default and not on the free tier. Say so before you use it.
 - `--out <path>` — also write the answer to a file. Use it for transcripts.
 - `--fps`, `--start`, `--end` — video sampling and clipping.
-- `--model <id>` — default `gemini-3.8-flash`. Use `gemini-3.1-pro-preview`
-  for hard reasoning over long documents. The `GEMINI_UNDERSTAND_MODEL`
-  environment variable changes the default.
+- `--model <id>` — default `gemini-4-hydrogen`. `gemini-4-neon` ($3/$15 per
+  1M tokens) sits between the default and `--deep`. The
+  `GEMINI_UNDERSTAND_MODEL` environment variable changes the default.
 
 ### Step 4: Use the answer
 
@@ -60,10 +65,12 @@ Quote Gemini's answer as Gemini's, not as something you verified yourself.
 
 ## Cost
 
-Token rates. Video costs about 100 tokens per second at low resolution, audio
-32 tokens per second, PDF 258 tokens per page. A 10 minute video is about
-60K tokens, under $0.05 on Flash. Transcription is about $0.003 per minute.
-Flash has a free tier (8 hours of YouTube per day).
+Token rates per 1M tokens (input/output): Hydrogen $1.50/$7.50, Carbon
+(`--deep`) $4/$20. Video costs about 100 tokens per second at low resolution,
+audio 32 tokens per second, PDF 258 tokens per page. A 10 minute video is
+about 60K tokens, about $0.09 on Hydrogen and $0.24 on Carbon. Transcription
+is about $0.005 per minute ($0.003 audio in, $0.002 text out). Hydrogen has a
+free tier (8 hours of YouTube per day); Carbon does not.
 
 ## Setup
 
