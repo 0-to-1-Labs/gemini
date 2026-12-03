@@ -94,7 +94,8 @@ def main():
     print()
 
     try:
-        interaction = client.interactions.create(
+        interaction = gc.create(
+            client,
             model=model,
             input=[*parts, {"type": "text", "text": prompt}],
         )

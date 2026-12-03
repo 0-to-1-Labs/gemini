@@ -79,7 +79,8 @@ def build_request(text, style, speakers, voice):
 
 def synthesize(client, model, request_input, generation_config):
     try:
-        return client.interactions.create(
+        return gc.create(
+            client,
             model=model,
             input=request_input,
             response_format={"type": "audio"},

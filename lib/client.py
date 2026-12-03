@@ -152,6 +152,18 @@ def get_client():
     return client
 
 
+def create(client, **kwargs):
+    """Run client.interactions.create without storing the request at Google.
+
+    The Interactions API stores every request by default (store=true, 55 days
+    on the paid tier). The plugin sends store=False unless the caller passes
+    store=True. A stored interaction is only needed for previous_interaction_id
+    (multi-turn edits) and for service-hosted URI delivery.
+    """
+    kwargs.setdefault("store", False)
+    return client.interactions.create(**kwargs)
+
+
 def _redact(text):
     """Blank out the API key if an error message happens to include it."""
     for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):

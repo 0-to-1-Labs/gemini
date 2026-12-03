@@ -75,7 +75,8 @@ def generate_image(client, prompt, model, aspect_ratio=None, resolution=None,
     contents = [{"type": "text", "text": prompt}, *(reference_images or [])]
 
     try:
-        return client.interactions.create(
+        return gc.create(
+            client,
             model=model,
             input=contents,
             response_format=response_format,
