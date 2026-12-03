@@ -1,10 +1,10 @@
 ---
 name: nanobanana
-description: Generate or edit photorealistic images with perfect text rendering using Nano Banana Pro (Gemini 3 Pro Image) or Nano Banana 2. Automatically enhances prompts for this reasoning-based model and supports aspect ratio, resolution, and reference-image editing. Use when users ask to create or edit images, logos, infographics, posters, diagrams, wallpapers, or any still visual content. For video use gemini:omni.
+description: Generate or edit photorealistic images with perfect text rendering using Nano Banana Pro (Gemini 3 Pro Image) or Nano Banana 2.1. Automatically enhances prompts for this reasoning-based model and supports aspect ratio, resolution, and reference-image editing. Use when users ask to create or edit images, logos, infographics, posters, diagrams, wallpapers, or any still visual content. For video use gemini:omni.
 license: MIT
 metadata:
   author: sasser
-  version: 2.1.0
+  version: 3.0.0
 allowed-tools: Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/nanobanana.py *)
 argument-hint: [image description] [--aspect-ratio 16:9] [--resolution 2K] [--image ref.png]
 ---
@@ -127,9 +127,10 @@ The script will:
 4. Save every generated image (JPEG) to the current directory
 5. Print the path of each saved image
 
-Cost: about $0.13 per Pro image at 1K or 2K, $0.24 at 4K. Flash is $0.07 at 1K,
-Lite is $0.03. There is no free tier for image models. Mention the price when a
-user asks for many images or 4K.
+Cost: about $0.134 per Pro image at 1K or 2K, $0.24 at 4K. Nano Banana 2.1
+(`--fast`) is $0.034 at 1K, $0.050 at 2K, $0.113 at 4K. Lite is $0.034. There
+is no free tier for image models. Mention the price when a user asks for many
+images or 4K.
 
 #### Optional flags
 
@@ -137,21 +138,25 @@ Use these when the request implies a specific framing, quality, or an edit of an
 existing image:
 
 - `--aspect-ratio <ratio>` — choose framing instead of relying on the prompt
-  alone. Supported: `1:1 2:3 3:2 3:4 4:3 4:5 5:4 9:16 16:9 21:9 1:4 4:1 1:8 8:1`.
-  Pick `9:16` for phone wallpapers/stories, `16:9` or `21:9` for banners/wide
-  shots, `1:1` for avatars/icons, `4:5` for portrait social posts, `4:1` or
-  `8:1` for skinny web banners and `1:4` or `1:8` for tall side banners.
-- `--resolution <512|1K|2K|4K>` — output resolution. Default is `1K`. Use
+  alone. All models: `1:1 2:3 3:2 3:4 4:3 4:5 5:4 9:16 16:9 21:9`. Nano Banana
+  2.1 (`--fast`) adds the panoramic `1:4 4:1 1:8 8:1`. Pick `9:16` for phone
+  wallpapers/stories, `16:9` or `21:9` for banners/wide shots, `1:1` for
+  avatars/icons, `4:5` for portrait social posts, `4:1` or `8:1` for skinny web
+  banners and `1:4` or `1:8` for tall side banners.
+- `--resolution <1K|2K|4K>` — output resolution. Default is `1K`. Use
   `2K`/`4K` for posters, print, or detailed infographics with fine text.
-  `512` works only with `--fast`; Lite is `1K` only.
+  Lite is `1K` only. `512` exists only on the older `gemini-3.1-flash-image`.
 - `--image <path>` — provide a reference/input image to **edit or combine**.
-  Repeatable: pass `--image` multiple times to merge subjects, keep a character
-  consistent, or transfer a style. The prompt then describes the desired change.
-- `--fast` — use the faster, cheaper Flash model (Nano Banana 2) for quick
-  drafts/iteration. Default (omit it) uses Nano Banana Pro for best text and
-  fidelity.
+  Repeatable up to 14 times to merge subjects, keep a character consistent, or
+  transfer a style. The prompt then describes the desired change. Pro keeps up
+  to 5 characters and 6 objects faithful, plus 3 style references; Nano Banana
+  2.1 keeps up to 4 characters and 10 objects. Lite is not tuned for several
+  references.
+- `--fast` — use the faster, cheaper Nano Banana 2.1 for quick drafts and
+  iteration. Default (omit it) uses Nano Banana Pro for best text and fidelity.
 - `--lite` — use the cheapest Lite model. 1K only. Good for icons and thumbnails.
-- `--thinking high` — Flash models only. Use for complex scenes with many
+- `--thinking minimal|medium|high` — not on Pro. Nano Banana 2.1 defaults to
+  `medium`; Lite defaults to `minimal`. Use `high` for complex scenes with many
   elements or tricky spatial logic.
 - `--png` — re-encode the output as PNG for tools that require `.png`. The
   model itself emits JPEG.
