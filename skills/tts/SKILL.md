@@ -1,18 +1,19 @@
 ---
 name: tts
-description: Convert text to natural speech audio (WAV) with Gemini TTS, using one of 30 voices or a two-speaker dialogue, with style directions like "calm" or "excited". Use when users ask to read text aloud, make a voiceover, narration, audiobook clip, podcast intro, or spoken dialogue. Free tier available.
+description: Convert text to natural speech audio (WAV) with Gemini TTS, using one of 30 studio voices, the extended voice library, a remixed custom voice, or a two-speaker dialogue, with style directions like "calm" or "excited". Use when users ask to read text aloud, make a voiceover, narration, audiobook clip, podcast intro, or spoken dialogue. Free tier available.
 license: MIT
 metadata:
   author: sasser
-  version: 2.0.0
+  version: 3.0.0
 allowed-tools: Bash
-argument-hint: [text or --file script.txt] [--voice Kore] [--style "warm"] [--speaker Joe=Puck]
+argument-hint: [text or --file script.txt] [--voice Kore] [--style "warm"] [--speaker Joe=Puck] [--list-voices] [--remix Puck]
 ---
 
 # Gemini Text-to-Speech
 
-`gemini-3.8-flash-tts` speaks text in 130+ languages with 30 prebuilt voices.
-Output is a 24 kHz mono WAV.
+`gemini-3.8-flash-tts` speaks text in 130+ languages with 30 studio voices, an
+extended library of 150+ prebuilt voices, and custom voices you remix from
+them. Output is a 24 kHz mono WAV. Speech requests are not stored with Google.
 
 ## Workflow
 
@@ -24,8 +25,10 @@ Output is a 24 kHz mono WAV.
 
 ### Step 2: Pick voices
 
-Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tts.py" --list-voices` for the full
-list. Common picks:
+`--list-voices` queries Google's Voices endpoint (`GET /v1beta/voices`) and
+prints every prebuilt voice with its language, gender, pitch, and description.
+Add `--search "warm british"` to filter. Pass a voice by name or id with
+`--voice`. Common studio picks:
 
 | Voice | Character |
 |---|---|
@@ -37,6 +40,17 @@ list. Common picks:
 | Fenrir | excitable |
 | Leda | youthful |
 | Orus | firm, corporate |
+
+**Remix a voice** when the user wants a variation of one: 
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tts.py" --remix Puck "Older and more grounded, with a warm British accent and audiobook pacing"
+```
+
+The script prints a `voice_...` id, saves a WAV preview, and the id works with
+`--voice` on both models. Say first that Google stores the remixed voice in the
+user's project (kept one year from last use, 200 per project). The remix itself
+is the only stored request this skill makes.
 
 ### Step 3: Direct the delivery
 
@@ -62,8 +76,9 @@ several runs, then tell the user how to join them (for example with `ffmpeg`).
 
 ## Cost
 
-$9 per 1M audio output tokens for Flash (about $0.05 per minute of speech),
-$6 for Lite. Both have a free tier. Prices double after 2026-12-31.
+$9 per 1M audio output tokens for Flash (about $0.0135 per minute of speech),
+$6 for Lite (about $0.009 per minute). Both have a free tier. Both prices
+double on 2027-01-01 ($18 and $12 per 1M).
 
 ## Setup
 
