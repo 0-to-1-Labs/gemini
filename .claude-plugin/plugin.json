@@ -1,8 +1,8 @@
 {
   "name": "gemini",
   "displayName": "Gemini",
-  "version": "2.1.0",
-  "description": "Google Gemini media skills for Claude Code: image generation and editing (Nano Banana Pro), video (Omni), music (Lyria), text-to-speech, and video/audio/PDF/YouTube understanding. One GEMINI_API_KEY, one skill per service.",
+  "version": "3.0.0",
+  "description": "Google Gemini media skills for Claude Code: image generation and editing (Nano Banana Pro, Nano Banana 2.1), video generation and editing (Omni 1.2), music (Lyria 3.5), text-to-speech with voice remixing, and video/audio/PDF/YouTube understanding (Gemini 4). One GEMINI_API_KEY, one skill per service; requests are not stored with Google.",
   "author": {
     "name": "John P. Sasser"
   },
@@ -19,6 +19,7 @@
     "music-generation",
     "lyria",
     "text-to-speech",
+    "voice-remixing",
     "transcription",
     "video-understanding"
   ]

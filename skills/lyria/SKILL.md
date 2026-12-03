@@ -4,7 +4,7 @@ description: Compose a full song with vocals and lyrics, or an instrumental trac
 license: MIT
 metadata:
   author: sasser
-  version: 2.0.0
+  version: 3.0.0
 allowed-tools: Bash
 argument-hint: [song description] [--wav] [--image mood.jpg]
 ---
@@ -50,6 +50,7 @@ run with a revised prompt.
 ### Step 3: Report
 
 Give the file path and the lyrics. All output carries a SynthID watermark.
+The request is not stored with Google.
 
 ## Cost
 
