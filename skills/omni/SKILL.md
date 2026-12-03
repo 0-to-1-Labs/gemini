@@ -12,8 +12,8 @@ argument-hint: [video description] [--image start.jpg] [--resolution 720p] [--as
 # Gemini Omni Video Generation
 
 Omni Flash (`gemini-omni-1.1-flash`) turns a prompt into a 3 to 10 second MP4
-with native audio. It is Google's long-term video model. Veo 3.1 shuts down on
-2026-10-22; prefer this skill unless the user names Veo.
+with native audio. It is Google's only video generation model in the Gemini
+API; Veo 3.1 was shut down on 2026-10-22.
 
 ## Workflow
 

@@ -11,7 +11,6 @@ skill per service:
 |---|---|---|
 | `gemini:nanobanana` | Generate and edit images with perfect text rendering | `gemini-3-pro-image`, `gemini-3.1-flash-image`, `gemini-3.1-flash-lite-image` |
 | `gemini:omni` | Generate, edit, and extend 3 to 10 second videos with sound | `gemini-omni-1.1-flash` |
-| `gemini:veo` | Cinematic 4 to 8 second clips (until 2026-10-22) | `veo-3.1-*-preview` |
 | `gemini:lyria` | Compose full songs with lyrics, or instrumentals | `lyria-3.5` |
 | `gemini:tts` | Text to speech, 30 voices, two-speaker dialogue | `gemini-3.8-flash-tts` |
 | `gemini:understand` | Summarize, transcribe, or question video, audio, PDFs, YouTube | `gemini-3.8-flash`, `gemini-3.5-transcribe` |
@@ -95,7 +94,7 @@ Files save to the current directory (or `--output-dir`) as
 `<skill>_YYYYMMDD_HHMMSS.<ext>`:
 
 - `nanobanana_*.jpg` (add `--png` for PNG)
-- `omni_*.mp4`, `veo_*.mp4`
+- `omni_*.mp4`
 - `lyria_*.mp3` (add `--wav` for WAV)
 - `tts_*.wav`
 
@@ -111,7 +110,6 @@ Typical prices (check [Gemini API pricing](https://ai.google.dev/gemini-api/docs
 |---|---|
 | Image | $0.03 (Lite) to $0.24 (Pro 4K) per image |
 | Omni video | about $0.10 per second at 720p |
-| Veo video | $0.05 to $0.60 per second by model and resolution |
 | Music | $0.08 per song |
 | Speech | about $0.05 per minute |
 | Understanding | token rates; a 10 minute video is under $0.05 |
@@ -121,14 +119,13 @@ Each skill tells Claude to state the cost before an expensive run.
 ## Model overrides
 
 Every script takes `--model <id>`. Environment variables change the defaults
-without an edit: `GEMINI_OMNI_MODEL`, `GEMINI_VEO_MODEL`, `GEMINI_LYRIA_MODEL`,
+without an edit: `GEMINI_OMNI_MODEL`, `GEMINI_LYRIA_MODEL`,
 `GEMINI_TTS_MODEL`, `GEMINI_UNDERSTAND_MODEL`.
 
-## Veo sunset
+## Veo
 
-Google shuts down all Veo 3.1 models on 2026-10-22 and names Omni as the
-replacement. `gemini:veo` runs until then, prints the days left, and refuses
-after. A later release removes it.
+Google shut down Veo 3.1 in the Gemini API on 2026-10-22. Version 3.0.0
+removes `gemini:veo`. Use `gemini:omni` for video.
 
 ## Migrating from nanobanana
 
@@ -168,7 +165,6 @@ Image, video, and music calls fail on a key without billing.
 - [Gemini API docs](https://ai.google.dev/gemini-api/docs)
 - [Image generation](https://ai.google.dev/gemini-api/docs/image-generation)
 - [Omni video](https://ai.google.dev/gemini-api/docs/omni)
-- [Veo](https://ai.google.dev/gemini-api/docs/veo)
 - [Lyria](https://ai.google.dev/gemini-api/docs/music-generation)
 - [Speech](https://ai.google.dev/gemini-api/docs/speech-generation)
 - [Video understanding](https://ai.google.dev/gemini-api/docs/video-understanding)
